@@ -14,7 +14,7 @@ import { useSyncExternalStore } from 'react';
  * useSyncExternalStore sees a stable reference between updates.
  */
 
-let snapshot = { active: false, progress: 0, loaded: 0, total: 0, errors: 0 };
+let snapshot = { active: false, loaded: 0, total: 0, errors: 0, unavailable: false };
 const listeners = new Set();
 
 export function publishAssetProgress(next) {
@@ -36,4 +36,12 @@ function subscribe(listener) {
 
 export function useAssetProgress() {
   return useSyncExternalStore(subscribe, getAssetProgress, getAssetProgress);
+}
+
+function getUnavailable() {
+  return snapshot.unavailable;
+}
+
+export function use3DFallback() {
+  return useSyncExternalStore(subscribe, getUnavailable, getUnavailable);
 }

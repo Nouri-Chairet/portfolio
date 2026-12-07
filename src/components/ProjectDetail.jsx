@@ -34,12 +34,12 @@ const ProjectDetail = () => {
     if (!project) return undefined;
     const previouslyFocused = getDetailOrigin() ?? document.activeElement;
     // Wait a frame so the panel has laid out before we move focus into it.
-    const raf = requestAnimationFrame(() => closeButton.current?.focus());
+    const raf = requestAnimationFrame(() => closeButton.current?.focus({ preventScroll: true }));
 
     return () => {
       cancelAnimationFrame(raf);
       if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
-        previouslyFocused.focus();
+        previouslyFocused.focus({ preventScroll: true });
       }
     };
   }, [project]);
@@ -97,8 +97,6 @@ const ProjectDetail = () => {
 
   if (!project) return null;
 
-  const hasLink = Boolean(project.link);
-
   return (
     <div className="detail-backdrop" onMouseDown={handleBackdrop}>
       <div
@@ -137,21 +135,14 @@ const ProjectDetail = () => {
         </ul>
 
         <div className="detail-actions">
-          {hasLink ? (
-            <a
-              className="detail-action detail-action--primary"
-              href={project.link}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Visit live site
-            </a>
-          ) : (
-            // No dead anchor. Most of these are client or internal work with
-            // no public URL, so the statement has to be true of all of them —
-            // "still in development" was not true of a delivered internship.
-            <p className="detail-nolink">No public link for this project.</p>
-          )}
+          <a
+            className="detail-action detail-action--primary"
+            href={project.link}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Visit live site
+          </a>
 
           {project.screenshots.length > 0 && (
             <button

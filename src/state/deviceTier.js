@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { use3DFallback } from './assetProgress';
 
 /**
  * What this device can afford to render.
@@ -97,6 +98,7 @@ function tierOverride() {
 }
 
 export function useDeviceTier() {
+  const fallback = use3DFallback();
   const [tier, setTier] = useState(() => tierOverride() ?? detectDeviceTier().tier);
 
   // The probe is stable for the life of the page, but a viewport that grows
@@ -113,7 +115,7 @@ export function useDeviceTier() {
     return () => mq.removeEventListener?.('change', onChange);
   }, []);
 
-  return tier;
+  return fallback ? 'low' : tier;
 }
 
 /** For the perf overlay / diagnostics. */

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import Planet from './Planet';
-import { PROJECTS } from '../data/projects';
+import { PROJECTS, hasLiveLink } from '../data/projects';
 import { openProject, useOpenProjectId } from '../state/projectDetail';
 import { useScrollProgressRef } from '../hooks/useScrollProgress';
 import {
@@ -131,7 +131,8 @@ function ProjectPlanet({ project, index, reducedMotion, onActivate, forced, scal
   // While any panel is open the backdrop covers the page, but r3f still
   // raycasts from the shared event source — without this, a backdrop click
   // would land on the planet behind it and immediately reopen the panel.
-  const interactive = opacity > 0.35 && !openId;
+  const linked = hasLiveLink(project);
+  const interactive = linked && opacity > 0.35 && !openId;
 
   useFrame(({ camera }, delta) => {
     const node = holder.current;
@@ -232,17 +233,17 @@ function ProjectPlanet({ project, index, reducedMotion, onActivate, forced, scal
 
   // Cursor feedback has to go on the document: the canvas is pointer-events:none.
   useEffect(() => {
-    if (!hovered) return undefined;
+    if (!interactive || !hovered) return undefined;
     const previous = document.body.style.cursor;
     document.body.style.cursor = 'pointer';
     return () => {
       document.body.style.cursor = previous;
     };
-  }, [hovered]);
+  }, [hovered, interactive]);
 
   const handleOver = useCallback(
     (e) => {
-      if (!interactive) return;
+      if (!interactive || e.nativeEvent.target?.closest?.('button, a, [role="dialog"]')) return;
       e.stopPropagation();
       setHovered(true);
     },
@@ -251,7 +252,7 @@ function ProjectPlanet({ project, index, reducedMotion, onActivate, forced, scal
   const handleOut = useCallback(() => setHovered(false), []);
   const handleClick = useCallback(
     (e) => {
-      if (!interactive) return;
+      if (!interactive || e.nativeEvent.target?.closest?.('button, a, [role="dialog"]')) return;
       e.stopPropagation();
       onActivate(project, index);
     },
@@ -268,9 +269,10 @@ function ProjectPlanet({ project, index, reducedMotion, onActivate, forced, scal
         spin={reducedMotion ? 0 : 0.055}
         hovered={hovered}
         opacity={opacity}
-        onPointerOver={handleOver}
-        onPointerOut={handleOut}
-        onClick={handleClick}
+        userData={{ precisePick: interactive }}
+        onPointerOver={linked ? handleOver : undefined}
+        onPointerOut={linked ? handleOut : undefined}
+        onClick={linked ? handleClick : undefined}
       />
     </group>
   );
@@ -282,9 +284,8 @@ const ProjectPlanets = ({ reducedMotion }) => {
   const octaves = useMemo(() => Math.max(1, Math.round(numberOverride('octaves', 4))), []);
 
   const handleActivate = useCallback((project) => {
-    // Focus returns to the panel's own "Explore" button on close — a 3D object
-    // cannot hold DOM focus, so that button is the planet's stand-in.
-    openProject(project.id, document.getElementById(`details-${project.id}`));
+    // Give the modal a real DOM focus target for when it closes.
+    openProject(project.id, document.getElementById(`explore-${project.id}`));
   }, []);
 
   return (

@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { PROJECTS, projectHash, projectIdFromHash } from '../data/projects';
+import { hasLiveLink, projectById, projectHash, projectIdFromHash } from '../data/projects';
 
 /**
  * Which project's detail panel is open, driven entirely by the URL hash.
@@ -10,9 +10,8 @@ import { PROJECTS, projectHash, projectIdFromHash } from '../data/projects';
  *
  * NOTE this reassigns the hash's meaning. In the previous phase the projects
  * section wrote `#project/<id>` as you scrolled past each panel; that now has
- * to stop, or scrolling would pop a modal open. Arriving at that URL still
- * scrolls to the right panel — it just also opens the panel's detail, which is
- * the more useful landing anyway.
+ * to stop, or scrolling would pop a modal open. A shared hash scrolls to its
+ * panel, and only a project with a public link opens a detail view.
  */
 
 let openId = null;
@@ -54,7 +53,7 @@ function setOpen(id) {
  * @param originElement focus returns here on close
  */
 export function openProject(id, originElement = null) {
-  if (!PROJECTS.some((p) => p.id === id) || openId === id) return;
+  if (!hasLiveLink(projectById(id)) || openId === id) return;
   origin = originElement;
   // pushState so Back pops straight back out of the panel. It fires neither
   // popstate nor hashchange, so this does not re-enter through the listener.
@@ -78,7 +77,8 @@ export function closeProject() {
 }
 
 function syncFromLocation() {
-  setOpen(projectIdFromHash(window.location.hash));
+  const id = projectIdFromHash(window.location.hash);
+  setOpen(hasLiveLink(projectById(id)) ? id : null);
 }
 
 /** Mount once, at the app root. */

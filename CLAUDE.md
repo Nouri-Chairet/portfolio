@@ -11,12 +11,12 @@ Personal portfolio site for Nouri Chairet. Single-page-ish React app with a
 | Build | **Vite 5** (`@vitejs/plugin-react`, esbuild dev / rollup prod) |
 | 3D | **@react-three/fiber 8** + **@react-three/drei 9** on **three 0.170** |
 | Animation | **GSAP 3.13** (`ScrollTrigger`, `MotionPathPlugin`, `ScrollToPlugin`, `DrawSVGPlugin`) |
-| Routing | **react-router-dom 7** (`BrowserRouter`) |
+| Navigation | One page, with hash links for sections and linked project details |
 | Styling | Plain CSS in `src/styles/*.css` + **styled-components 6** for two self-contained widgets |
 | Type | **Montserrat** 400/600/800, self-hosted via `@fontsource/montserrat` (latin subset) |
 | Type as art | **Caveat** (SIL OFL), baked to SVG paths at build time - no *handwriting* webfont ships |
 | Post | **@react-three/postprocessing 2** (Bloom + atmosphere), quality-gated |
-| Misc | `lottie-react` (projects background), `@vercel/speed-insights` |
+| Performance metrics | `@vercel/speed-insights` |
 | Lint | ESLint 9 flat config (`eslint.config.js`) |
 
 Node 24 / npm 11 locally. `npm run dev` · `npm run build` · `npm run lint` · `npm run preview`.
@@ -26,8 +26,8 @@ Node 24 / npm 11 locally. `npm run dev` · `npm run build` · `npm run lint` · 
 
 ```
 src/
-  main.jsx            createRoot + BrowserRouter. "/" -> App. There is no
-                      /projects route; projects are a section, deep-linked by hash
+  main.jsx            createRoot renders App and Speed Insights. Projects are
+                      a section, with hash deep links
   App.jsx             registers ScrollTrigger; imports styles/tokens.css once;
                       SiteNav (eager) -> Hero -> ProjectsSection -> Journey
   data/projects.js    SINGLE SOURCE OF TRUTH for the projects section
@@ -99,9 +99,9 @@ src/
                               its last caller was the contact panel's <View>
   hooks/useScrollProgress.js  the single scroll-progress source of truth,
                               and the site's only ScrollTrigger
-  hooks/useAssetGate.js       holds the intro until the models are decoded
+  hooks/useAssetGate.js       reports whether the models have decoded
   hooks/useIntroSequence.js   the staged entrance, and every way out of it:
-                              the bounded lock, Skip, Escape, reduced motion
+                              the bounded lock, Escape, reduced motion
   hooks/useScrollLock.js      position:fixed body lock, with the offset restored
   hooks/useHeroIntro.js       drives the two handwritten lines + WRITING_BUDGET
   hooks/useHandwriting.js     the shared left-to-right stroke sequencer
@@ -168,36 +168,25 @@ routes and the procedural planets all read from it. **Adding a project means
 adding one entry and nothing else** — a panel, a planet, a leg of the flight
 and a snap point appear on their own. Do not hard-code a project anywhere else.
 
-**The copy is the CV's.** The seven entries are the CV's professional
-experience and academic/personal projects, in the CV's order and in its words:
-`kind` + `period` are its role/date line, `highlights` are its bullets
-verbatim. The hero intro is its profile, the skills reference is its SKILLS
-section, the contact details are its header. When the CV changes, the site
-changes to match; it does not keep a second version of the story. ids are URLs
-and never change with a title (the chess game is still `#project/chessiworld`).
+**The copy is the CV's.** The experience and project entries use the CV's
+roles, dates and bullets. Public projects come first, followed by the other
+entries in CV order. Gaya Coffee stays last by the owner's choice, although it
+is outside this CV. Move Chess to second when its public link returns. The
+profile, skills and contact details follow the CV. IDs stay stable even when
+titles change, so the chess game still uses `#project/chessiworld`.
 
 The first entry's planet is the one seen from the hero and keeps the purple
-palette and seed the hero composition was tuned around, whatever project it
-belongs to.
+palette and seed the hero composition was tuned around.
 
-Projects are a section on `/`, not a route.
+Projects are a section on `/`. `#projects` scrolls to the section.
+`#project/<id>` scrolls to the project's panel and opens its detail modal if
+the project has a public link. Back closes a modal opened via a planet.
 
-**`#project/<id>` IS the open detail panel.** There is no separate boolean —
-`state/projectDetail.js` derives everything from the hash, which makes a
-project shareable and makes Back close the panel for free (opening pushes an
-entry). `#projects` still means "the section", and scrolling to it is all it
-does.
-
-This reassigned the hash. It previously tracked scroll position, rewritten by
-`ProjectsSection` as each panel passed; that had to stop, or scrolling would
-pop a modal open. Arriving at `#project/<id>` still scrolls to the right panel,
-it just also opens the detail — which is the more useful landing for a link you
-send someone.
-
-A 3D planet cannot hold DOM focus, so each panel carries an `#details-<id>`
-button as the planet's keyboard-reachable stand-in. It is also the element
-focus returns to when the panel closes. Any new way to open the panel should
-pass an origin element to `openProject(id, origin)`.
+**Explore** appears on linked project cards and opens the live site in a new
+tab. Linked planets accept pointer input and open the detail modal. Closing a
+modal opened by a planet restores focus to that project's `#explore-<id>`
+link. Unlinked planets have a read-only panel, and their hashes still scroll
+to it and bypass the entrance.
 
 ### 1. ONE WebGL canvas for the whole site
 
@@ -284,22 +273,10 @@ second eight. Now:
 | 2200 ms → start the idle gesture | the fly-in tween's `onComplete` |
 | 30000 ms → end the dance | `LoopRepeat` × 3 + the mixer's `finished` event |
 
-> **Current state: satisfied.** Three `setTimeout`s remain, none of which
-> sequences anything. Two are in `useAssetGate` — a minimum Loader display time
-> so it cannot flash, and a failsafe so a 404'd model still yields a usable
-> site. The third is `LOCK_CEILING_MS` in `useIntroSequence`: the hard bound on
-> how long the entrance may hold the page still. In a healthy run it is cleared
-> without ever firing, and nothing downstream reads it.
->
-> That last one earns its place. The entrance advances on animation callbacks,
-> and a callback is a promise, not a guarantee: a browser that throttles rAF in
-> a backgrounded tab, or a frame rate low enough for GSAP's `lagSmoothing` to
-> engage, stretches every timeline far past its authored duration. Measured
-> here: under a software renderer at ~1 fps the 2.1s writing had not finished
-> after six seconds, and the ceiling was the only thing that freed the page. Do
-> not reintroduce wall-clock *choreography* — but a bounded escape from a
-> sequence that can hold the visitor is not choreography, it is the promise
-> that the sequence cannot trap anyone.
+> **Current state:** `LOCK_CEILING_MS` bounds the scroll lock, including the
+> hold after the writing. The handwriting and navbar morph advance on their
+> completion callbacks, and the morph also waits for model readiness.
+> The deadline releases the page even if a callback or download stalls.
 
 ### 3. Scope every GSAP context, and never `killAll()`
 
@@ -458,64 +435,40 @@ on unmount.
 `state/heroMachine.js` is a table-driven machine:
 
 ```
-loading → intro_locked → navbar_morphing → character_entering → hero_ready
-                                                    → exploring → departing → projects
+loading → intro_locked → intro_waiting → navbar_morphing → character_entering → hero_ready
+                                                                 → exploring → departing → projects
 ```
 
-Read it anywhere with `useHeroState()`. The predicates, not the raw string, are
-what consumers should branch on: `isSettled` (past the entrance and usable),
-`isScrollLocked`, `isIntroSequence`, `hasCharacter` (mount the 3D — one state
-earlier than settled, because the character has to exist in order to fly in)
-and `isNavbarLanded`.
+Read the state with `useHeroState()`. Use `isSettled`, `isScrollLocked`,
+`isIntroSequence`, `hasCharacter` and `isNavbarLanded` for consumers of the
+sequence.
 
-**The entrance is staged, and each stage ends because the previous one finished.**
-
-| stage | scroll | ends on |
+| Stage | Scroll | Completion |
 | --- | --- | --- |
-| `intro_locked` | **locked** | the handwriting timeline's `onComplete` |
-| `navbar_morphing` | **locked** | the collapse timeline's `onComplete` |
-| `character_entering` | free | the fly-in motion path's `onComplete` |
-| `hero_ready` | free | — |
+| `intro_locked` | Locked | The handwriting timeline finishes |
+| `intro_waiting` | Locked | Both 3D models have decoded, or the static layout is active |
+| `navbar_morphing` | Locked | The navbar lands |
+| `character_entering` | Free | The fly-in ends |
+| `hero_ready` | Free | — |
 
-The lock lifts when the navbar *lands*, not when the character settles: there
-is no reason to hold someone while a UFO finishes flying in behind them.
+Models load while the two lines are written. If either model is still pending
+at the end of the handwriting, the finished intro stays visible without
+replaying the animation. Measure the intro layout immediately before the
+navbar morph in case the viewport changed during the hold. The opaque intro
+also covers the canvas, so WebGL frames can wait until the morph begins.
 
-**The lock is bounded and every stage is escapable.** `LOCK_CEILING_MS` (6s)
-releases the page whatever happens; `SKIP` and `FAILSAFE` are legal from every
-stage of the sequence and all land on `hero_ready`. Because the table ignores
-illegal events, a `CHARACTER_SETTLED` that arrives *after* the failsafe already
-released the visitor is discarded rather than dragging them back — no call site
-needs a guard for it.
+The animation budget is 4.92 seconds. `WRITING_BUDGET` is 2.4s,
+`MORPH_DURATION` is 0.72s and `FLY_IN_DURATION` is 1.8s. Model wait time can
+extend the sequence. `useHandwriting` scales the timeline to its allotted time
+while preserving per-stroke pacing.
 
-**Timing budget.** Steps 1-4 must land inside five seconds. The three durations
-that add up to it are named constants, not magic numbers scattered across
-files: `WRITING_BUDGET` (2.1s, `useHeroIntro`), `MORPH_DURATION` (0.72s,
-`useIntroSequence`) and `FLY_IN_DURATION` (1.8s, `Astronaut`, shared with
-`Ufo` so the two land together). The writing's *authored* duration is whatever
-the glyphs need — about eight seconds at a natural pace — so `useHandwriting`
-measures the built timeline and `timeScale`s it to fit the budget. That keeps
-the rhythm (overlaps, word pauses, per-stroke jitter) and changes only the
-clock rate, and it does not silently drift the next time the copy changes.
-
-Transitions fire on real causes only — an asset finishing, a GSAP `onComplete`,
-a scroll threshold, a click. Illegal events are ignored by the table rather than
-guarded at each call site, so a stray `SCROLL_AWAY` while still loading cannot
-skip the intro. Add a state by extending `TRANSITIONS`, not by adding a boolean.
-
-**Every entry path must stay escapable.** `.hero-skip` is rendered from the
-first paint — above the loading overlay and the intro panel, and styled from
-`site-nav.css` rather than the lazy `hero.css`, because an unstyled skip button
-is not a skip button. Escape does the same thing. Both land on `hero_ready`
-with the writing fully written, and the machine records that the entrance was
-skipped so the speech bubble opens on its closing line: someone who asked to
-skip the introduction did not ask for ten paragraphs to click through instead.
-
-A deep link (`#project/<id>` or `#projects`) skips the entrance for the same
-reason — holding someone at an intro they did not ask for, on the way to a page
-they did, is indefensible.
-
-If you add another gated sequence, give it the same three escapes: a visible
-control, a key, and a bound.
+Escape lands on `hero_ready` with completed writing. Section deep links and
+reduced motion bypass the sequence. The owner removed the on-screen Skip
+intro control. The six-second lock ceiling remains, including the hold
+after writing. A failed or overdue model gives the visitor the static
+layout. `?intro=stall` still exercises the deadline.
+If the deadline arrives during the navbar morph, the navbar lands immediately
+and the ready models still play the fly-in.
 
 ### 8. Handwriting is a mask, never a stroked outline
 
@@ -752,7 +705,7 @@ ships in a bundle. Verified after each build: `/shots/` appears only in the
 gallery chunk, and the entry chunk references no image extension at all.
 
 Each screenshot ships as AVIF + WebP at up to three widths, clamped so nothing
-upscales (`edu` is only 600px wide, so it gets 480 and 600). `srcSet` + `sizes`
+upscales (a 600px source gets 480 and 600). `srcSet` + `sizes`
 let the browser fetch exactly one file — a 1600px viewport pulls
 `chess-960.avif` and nothing else. `width`/`height` plus a CSS `aspect-ratio`
 frame reserve the box, so the grid never reflows as images decode.
@@ -1213,6 +1166,8 @@ also drops the blurbs. Both thresholds moved up (from 860 and 660) when the
 intro became the CV's profile: at 1440x900 the old ones left the headline under
 the navbar. Checked clear of the navbar and the fold at 1920x1080, 1440x900,
 1366x768, 1280x800, 1280x720, 1024x768, 820x1180, 390x844 and 360x740.
+The December 2026 profile and skills panel were checked again at the seven
+requested desktop and phone sizes from 1920x1080 to 360x740.
 
 **Measured cost.** 1280x800 CSS at dpr 2 (2560x1426 = 3.65 MP), software
 renderer, reduced motion, 40 frames per arm, 5 interleaved reps, compared as
@@ -1331,15 +1286,11 @@ Consequences worth knowing:
 - **`?perf=1` publishes `window.__planets`** — every planet's live opacity — so
   "no frame without a world on screen" is checkable rather than inferred.
 
-> **Current state: satisfied.** With the seven CV entries (nine legs, ten
-> labels): scrubbed at 37 evenly spaced points across the whole voyage at
-> 1440x900, 1024x768 and 390x844, 0 frames with no planet at every width, and
-> none whose brightest planet was under 0.70. At each label the matching card
-> is at exactly 1.00 and every other at 0, `data-current` names the right
-> panel, and the card fits below the navbar. Camera z 23 → -1004 at the skills
-> stop, -999 at `arrive`, where the last world is still at 1.00. Three
-> ScrollTriggers (`.hero`, `.voyage-track`, `#contact`) and 42 tweens: two per
-> camera leg, two per card, and eight belonging to the hero.
+> **Current state: satisfied.** The December 2026 list has seven planets,
+> nine legs and ten labels. At 1440x900, 1024x768, 390x844 and 360x740, 37
+> evenly spaced samples per viewport kept a planet visible throughout the
+> voyage. The matching cards and skills reference fit under the navbar at all
+> seven tested viewport sizes.
 >
 > Snapping verified with real wheel input: from the first project, eight
 > single notches landed on the next eight labels at +0 px each, and one notch
@@ -1498,6 +1449,14 @@ bottom of Projects, toward `rgb(69,65,107)` in Journey) - keep new surfaces in
 that family. Stars are plain white at low opacity; the violet/magenta pair is
 for emphasis only, never for large fills.
 
+## Deploy
+
+Vercel builds the static site with `npm run build`. The build copies the
+Draco decoder bundled with Three.js to `/draco/` before Vite bundles the
+site. `vercel.json` sets cache and security headers and permanently
+redirects the previous CV URL. Set `VITE_SITE_URL` to the public homepage URL
+to include the canonical and Open Graph URL tags.
+
 ## Conventions
 
 - Route-level and heavy components are `lazy()` + `<Suspense fallback={<Loader />}>`.
@@ -1530,11 +1489,11 @@ for emphasis only, never for large fills.
   skeleton); `ContactBeam` clones the UFO and takes its materials from
   `gltf.materials`, because the hero's departure has replaced the ones on the
   cached scene with faded clones (rule 15).
-- `public/cv_nour_eddine_chairet_en-2.pdf` is the CV both "Download CV" and
+- `public/cv_nour_eddine_chairet_en.pdf` is the CV both "Download CV" and
   the navbar's Résumé link serve (`RESUME_HREF` in `data/contact.js`; a
-  visitor saves it as `Nour_Eddine_Chairet_CV.pdf`). It is the source every
-  word of project, skills and profile copy was transcribed from — checked
-  verbatim, all 23 strings. Replace the CV and the copy is out of date.
+  visitor saves it as `Nour_Eddine_Chairet_CV.pdf`). The December 2026 CV
+  supplies the project, skills and profile copy, with Gaya Coffee retained
+  at the owner’s request.
 - Adding screenshots: `assets-src/images/<shot-id>.png`, then
   `npm run assets:screenshots`, then list `{ id, alt }` in the project's
   `screenshots` in `data/projects.js`. The file name is the id; a project can

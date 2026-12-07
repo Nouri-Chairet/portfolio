@@ -55,7 +55,7 @@ export const SKILLS = [
     id: 'frontend',
     label: 'Front-end',
     title: 'Front-end',
-    blurb: 'React.js, React Native, Next.js, Redux and Electron.js — web, mobile and desktop.',
+    blurb: 'React, React Native, Next.js, Blazor and Electron.',
     color: '#8fc7ff',
     orbit: { a: 0.44, b: 0.60, inclination: 0.28, node: 0.35, phase: 4.21, speed: 0.36 },
   },
@@ -63,7 +63,7 @@ export const SKILLS = [
     id: 'backend',
     label: 'Back-end',
     title: 'Back-end',
-    blurb: 'Node.js, Express.js and Django. REST APIs, with JWT and email OTP auth.',
+    blurb: 'Node.js, Express, Django, FastAPI, ASP.NET Core and REST APIs.',
     color: '#9b40fc',
     orbit: { a: 0.62, b: 0.47, inclination: -0.42, node: 1.15, phase: 1.87, speed: -0.27 },
   },
@@ -71,15 +71,15 @@ export const SKILLS = [
     id: 'databases',
     label: 'Databases',
     title: 'Databases',
-    blurb: 'PostgreSQL, MongoDB, SQLite, SQL Server and Supabase.',
+    blurb: 'PostgreSQL, Supabase, SQL Server, SQLite and MongoDB.',
     color: '#c340da',
     orbit: { a: 0.52, b: 0.66, inclination: 0.55, node: -0.60, phase: 0.32, speed: 0.31 },
   },
   {
-    id: 'devops',
-    label: 'DevOps',
-    title: 'DevOps',
-    blurb: 'Linux, Docker, CI/CD with GitHub Actions, Cloudflare and Vercel.',
+    id: 'llm',
+    label: 'AI & LLM',
+    title: 'AI & LLM',
+    blurb: 'RAG, hybrid search, LLM reranking, retrieval evaluation, Gemini and Groq.',
     color: '#F3F3E0',
     orbit: { a: 0.70, b: 0.55, inclination: -0.20, node: 2.05, phase: 2.49, speed: -0.22 },
   },
@@ -89,7 +89,7 @@ export const SKILLS = [
     id: 'realtime',
     label: 'Real-time',
     title: 'Real-time',
-    blurb: 'WebRTC, WebSocket, Django Channels and Supabase Realtime.',
+    blurb: 'WebRTC, WebSocket, Supabase Realtime and REST APIs.',
     color: '#608BC1',
     orbit: { a: 0.40, b: 0.52, inclination: 0.68, node: -1.40, phase: 2.07, speed: 0.42 },
   },
@@ -107,11 +107,11 @@ export const SKILLS_INTRO = {
   headline: 'Software engineer',
   // The CV's profile, verbatim.
   body:
-    'Software engineering student building fullstack web, mobile, and desktop ' +
-    'applications with React, React Native, Next.js, Electron, and Django. ' +
-    'Hands-on with offline-first architectures, real-time systems, and Linux, ' +
-    'Docker, and CI/CD workflows. Seeking a Fullstack Development & DevOps ' +
-    'internship to contribute to high-impact technical projects.',
+    'Final-year software engineering student with production experience ' +
+    'building full-stack web and mobile applications for real clients, and ' +
+    'hands-on work on retrieval-augmented generation (RAG). Seeking a final-year ' +
+    'project (PFE) internship in full-stack development or LLM-powered ' +
+    'applications.',
 };
 
 /** Hash for the skills reference — a rest position on the projects voyage. */
@@ -127,66 +127,42 @@ export const SKILLS_HASH = '#skills';
  * colours, no orbits and no interaction — just groups of names.
  *
  * The CV's SKILLS section, verbatim: its seven categories in its order, with
- * its item names. The last group is the CV's separate LANGUAGES section,
- * renamed so it is not confused with the first. Adding a group or an item is
- * an edit here and nothing else.
+ * its item names. Adding a group or an item is an edit here.
  */
 export const SKILL_GROUPS = [
   {
     id: 'languages',
     title: 'Languages',
-    items: ['JavaScript', 'TypeScript', 'Python'],
+    items: ['JavaScript', 'TypeScript', 'Python', 'C#', 'SQL'],
+  },
+  {
+    id: 'ai',
+    title: 'AI & LLM',
+    items: ['RAG', 'hybrid search (vector + full-text, RRF)', 'LLM reranking', 'retrieval evaluation', 'Gemini', 'Groq'],
   },
   {
     id: 'frameworks',
-    title: 'Frameworks & Libraries',
-    items: [
-      'React.js',
-      'React Native',
-      'Next.js',
-      'Redux',
-      'Node.js',
-      'Express.js',
-      'Django',
-      'Electron.js',
-      'REST APIs',
-    ],
+    title: 'Frameworks',
+    items: ['React', 'React Native', 'Next.js', 'Node.js', 'Express', 'Django', 'FastAPI', 'ASP.NET Core', 'Blazor', 'Electron'],
   },
   {
     id: 'databases',
     title: 'Databases',
-    items: ['PostgreSQL', 'MongoDB', 'SQLite', 'SQL Server', 'Supabase'],
-  },
-  {
-    id: 'devops',
-    title: 'DevOps & Cloud',
-    items: [
-      'Linux',
-      'Docker',
-      'CI/CD (GitHub Actions)',
-      'Cloudflare',
-      'Vercel',
-      'Google Cloud Storage',
-    ],
+    items: ['PostgreSQL', 'Supabase', 'SQL Server', 'SQLite', 'MongoDB'],
   },
   {
     id: 'realtime',
-    title: 'Real-Time & Protocols',
-    items: ['WebRTC', 'WebSocket', 'Django Channels', 'Supabase Realtime'],
+    title: 'Real-Time & Integration',
+    items: ['WebRTC', 'WebSocket', 'Supabase Realtime', 'REST APIs'],
   },
   {
-    id: 'auth',
-    title: 'Authentication & Security',
-    items: ['JWT', 'OTP', 'NodeMailer'],
-  },
-  {
-    id: 'methods',
-    title: 'Methods & Tools',
-    items: ['Agile/Scrum', 'Git', 'GitHub', 'Figma', 'Canva', 'Adobe Photoshop'],
+    id: 'tools',
+    title: 'Tools',
+    items: ['Git', 'GitHub', 'Docker', 'Linux', 'Google Cloud Storage', 'Vercel', 'Figma'],
   },
   {
     id: 'spoken',
     title: 'Spoken languages',
-    items: ['Arabic — Native', 'French — Fluent', 'English — B2+'],
+    items: ['Arabic — Native', 'French — Fluent', 'English — B2'],
   },
 ];

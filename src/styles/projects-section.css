@@ -239,9 +239,9 @@
    would also fade the text-shadow and is what the master timeline animates.
 
    Contrast, measured on the glass card over the live scene at 1440, 1024 and
-   390 (1st-percentile pixel behind each line, all seven CV entries): all clear
+   390 (1st-percentile pixel behind each line, the prior seven entries): all clear
    AA. The tightest are the bullets over a planet — 5.7:1 at 1024 (Smooth
-   Algo) and 5.6:1 at 390 (Café POS), where the portrait scrim below is what
+   Algo) and 5.6:1 at 390 (a former project), where the portrait scrim below is what
    gets them there (3.9:1 with the lighter one). */
 
 /* The CV's role and date line: "Software Engineering Intern · Startup ·
@@ -328,16 +328,14 @@
   border-radius: 0;
 }
 
-/* This is a <button> (the planet's keyboard-reachable stand-in), so it needs
-   the UA button defaults cleared explicitly — otherwise it renders with the
-   platform's light `buttonface` background and the cream text vanishes into
-   it. */
+/* Apply the same visual treatment to the live-site anchor. */
 .project-link {
   display: inline-block;
   pointer-events: auto;
   padding: 0.7rem 1.4rem;
   font: inherit;
   font-weight: bold;
+  text-decoration: none;
   color: var(--color-primary, #f3f3e0);
   background: transparent;
   border: 2px dashed var(--color-primary, #f3f3e0);
@@ -352,10 +350,20 @@
   background: rgba(243, 243, 224, 0.09);
 }
 
-.project-link--none {
-  pointer-events: none;
-  border-style: dotted;
-  opacity: 0.6;
+@media (min-aspect-ratio: 1/1) and (min-height: 521px) and (max-height: 820px) and (max-width: 1100px) {
+  .voyage-panel[data-side='left'],
+  .voyage-panel[data-side='right'] {
+    width: min(50%, 34rem);
+  }
+
+  .voyage-copy:not(.skills-ref) {
+    padding: 0.95rem 1.2rem 1rem;
+  }
+
+  .project-highlights,
+  .project-tech {
+    margin-bottom: 0.6rem;
+  }
 }
 
 /* Portrait: the planet centres (see ProjectPlanets), so the copy drops to the
@@ -423,7 +431,7 @@
 
   /* Portrait is the one layout where the card sits OVER its planet — the
      planet centres and the copy drops to the lower half — and a lit planet
-     behind white text took it below AA: 2.2:1 on the School Management title,
+     behind white text took it below AA: 2.2:1 on a former project title,
      3.2:1 on its description, at 390px. The glass alone cannot fix that (its
      fill is white; raising it brightens the ground), so the navy scrim goes
      under the sheen here. Landscape keeps the planet beside the card and

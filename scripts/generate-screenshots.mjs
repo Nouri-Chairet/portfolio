@@ -8,8 +8,7 @@
  * payload — the browser fetches a screenshot only once the visitor opens the
  * gallery, and then only the width its viewport actually needs.
  *
- * Widths are clamped to the source: `edu` is only 600px wide, so asking for a
- * 1440 variant would just upscale and waste bytes.
+ * Widths are clamped to the source to avoid upscaling.
  *
  * Emits src/generated/screenshots.js with the intrinsic dimensions, which the
  * gallery needs for width/height attributes — without those the lightbox
@@ -57,10 +56,8 @@ for (const file of files) {
   for (const width of widths) {
     for (const format of ['avif', 'webp']) {
       const out = join(OUT_DIR, `${id}-${width}.${format}`);
-      await sharp(from)
-        .resize({ width, withoutEnlargement: true })
-        [format]({ quality: QUALITY[format] })
-        .toFile(out);
+      const resized = sharp(from).resize({ width, withoutEnlargement: true });
+      await resized[format]({ quality: QUALITY[format] }).toFile(out);
       const bytes = statSync(out).size;
       totalBytes += bytes;
       emitted.push(`${width}.${format} ${(bytes / 1024).toFixed(0)}KB`);

@@ -15,7 +15,7 @@
 export const DIALOGUE = [
   'Hey — thanks for stopping by.',
   "I'm a software engineering student in Sousse, Tunisia.",
-  'I build web, mobile and desktop apps — React, React Native, Django.',
+  'I build full-stack web and mobile apps, and LLM-powered ones.',
   "Scroll down and I'll show you what I've built.",
   'Or click me once. I might dance.',
 ];

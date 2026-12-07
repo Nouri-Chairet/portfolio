@@ -31,7 +31,7 @@ import {
  * two reasons that are not about tidiness:
  *
  *   - a 3D object cannot hold DOM focus (the same problem rule 0 solves for
- *     the project planets with a `#details-<id>` button), so without a control
+ *     the linked planets have an Explore link), so without a control
  *     here the satellites would be reachable by pointer only
  *   - hover does not exist on a touch screen, so a pointer-only highlight
  *     would be a desktop-only feature

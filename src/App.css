@@ -119,7 +119,7 @@ body {
 
 /* --- touch targets ------------------------------------------------------ */
 /* On a coarse pointer every control gets at least a 44x44 CSS-pixel target.
-   Several were between 35 and 41px: the close buttons, the skip control, the
+   Several were between 35 and 41px: the close buttons, the
    scroll cue and the gallery's own buttons. The 3D planets are far larger than
    this already — a planet occupies about a third of the viewport height. */
 @media (pointer: coarse) {
@@ -127,7 +127,6 @@ body {
   a.detail-action,
   a.project-link,
   .hero-cue,
-  .hero-skip,
   .detail-close,
   .detail-action,
   .project-link,
@@ -155,7 +154,6 @@ body {
   .detail-action,
   .project-link,
   .gallery-hide,
-  .hero-skip,
   .site-nav-links a,
   .contact-email {
     display: inline-flex;

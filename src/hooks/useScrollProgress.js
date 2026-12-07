@@ -435,7 +435,7 @@ export function scrollToVoyageProgress(progress, { smooth = true } = {}) {
   if (!trigger) return false;
   const y = trigger.start + (trigger.end - trigger.start) * progress;
   if (smooth) gsap.to(window, { duration: 0.9, ease: 'power2.inOut', scrollTo: { y } });
-  else window.scrollTo(0, y);
+  else window.scrollTo({ top: y, behavior: 'instant' });
   return true;
 }
 

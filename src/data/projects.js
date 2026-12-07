@@ -8,11 +8,9 @@
  *
  * ------------------------------------------------------------ the copy
  *
- * Every word is taken from the CV (cv_nour_eddine_chairet_en, September 2026),
- * in the CV's order: professional experience first, then academic and
- * personal projects. Internships and freelance work are planets too, same as
- * the projects. Keep it that way — if the CV changes, this changes to match,
- * rather than the site growing its own version of the story.
+ * The project and experience copy comes from the December 2026 CV
+ * (cv_nour_eddine_chairet_en.pdf). Internships and freelance work are planets
+ * too. Gaya Coffee is retained at the owner’s request.
  *
  *   kind        the CV's role or project type ("Software Engineering Intern",
  *               "Freelance project", "Academic project"), or '' where the CV
@@ -52,60 +50,126 @@
  * the violet/magenta accents.
  */
 
+// Live projects first, then the remaining entries in CV order. Gaya Coffee
+// is the deliberate exception and stays last. A relinked Chess goes second.
 export const PROJECTS = [
   {
-    id: 'digilife',
-    kind: 'Software Engineering Intern · Startup',
-    period: 'Jun 2026 – Jul 2026 (2 months)',
-    title: 'Digilife',
-    tagline:
-      'Point-of-sale system for a retail store: Electron desktop app paired with a synced mobile barcode scanner.',
+    id: 'langscrim',
+    kind: '',
+    period: '2026',
+    title: 'LangScrim',
+    tagline: 'Language-learning studio',
     highlights: [
-      'Built the desktop POS with Electron.js, a local SQLite database, and 80 mm thermal receipt printing.',
-      'Delivered a React Native scanner app; catalogued 112 products through barcode scanning.',
-      'Architected offline-first synchronization between both clients through Supabase.',
-      'Secured sensitive actions with email OTP validation and 6-digit backup admin keys.',
+      'Built a lesson player: teachers record narration synced with live edits, students pause and answer inline.',
+      'Designed an event-sourced replay engine with snapshots every 5 s for fast seeking.',
+      'Added LLM rubric grading (Gemini, Groq fallback) with teacher review when the AI output is invalid.',
+      'Clean Architecture, ASP.NET Identity roles, tests; deployed via Docker Compose on an Oracle Cloud VPS.',
     ],
-    tech: ['Electron.js', 'SQLite', 'React Native', 'Supabase'],
-    link: '',
+    tech: ['Blazor', '.NET 10', 'ASP.NET Core', 'EF Core', 'PostgreSQL', 'Docker', 'Gemini', 'Groq'],
+    link: 'https://langscrim.duckdns.org/',
     screenshots: [],
     planet: {
-      // The hero's purple world: first in line, so it is the one seen from
-      // the hero. Palette and seed unchanged from when it was the chess game.
       seed: 11.3,
-      palette: {
-        deep: '#1b1147',
-        mid: '#4b2ea8',
-        high: '#9b40fc',
-        glow: '#c340da',
-      },
+      palette: { deep: '#1b1147', mid: '#4b2ea8', high: '#9b40fc', glow: '#c340da' },
     },
   },
   {
-    id: 'cafe-pos',
-    kind: 'Freelance project',
-    period: '2026',
-    title: 'Café POS Extension',
-    tagline: 'Mobile Ordering Bridge',
+    id: 'garden-coffee',
+    kind: 'Freelance Full-Stack Developer',
+    period: 'Aug 2026 – Sep 2026',
+    title: 'Coffee Ecosystem for Garden Coffee',
+    tagline: '',
     highlights: [
-      'Reverse-engineered a closed Delphi POS to extend it without vendor support or a public API.',
-      'Built a React Native app letting 3 waiters take orders simultaneously from their phones instead of queuing at the POS PC, improving service during rush hours.',
-      'Bridged the POS to a Supabase socket through a Windows service, using a commands table as a queue.',
+      'Built a QR ordering platform for a 50-table café: customer web app, waiter app, admin panel.',
+      'Deployed in production with real users, handling around 60 orders per day.',
+      'Bridged the Pro Resto POS via a Windows service: two-way SQL Server sync, offline queue.',
+      'Added shift-based push notifications, row-level security roles, and SQL sales analytics.',
     ],
-    tech: ['React Native', 'Supabase Realtime', 'Windows Service', 'SQL Server'],
+    tech: ['Next.js', 'React Native (Expo)', 'Supabase', 'PostgreSQL', 'TypeScript', 'SQL Server', 'ESC/POS', 'Vercel'],
     link: '',
     screenshots: [],
     planet: {
       seed: 47.9,
-      // Roast — copper bands over a dark coffee ground.
-      palette: {
-        deep: '#2a1206',
-        mid: '#8a3f14',
-        high: '#ffab5e',
-        glow: '#ff8a3d',
-      },
+      palette: { deep: '#2a1206', mid: '#8a3f14', high: '#ffab5e', glow: '#ff8a3d' },
     },
   },
+  {
+    id: 'digilife',
+    kind: 'Software Engineering Intern',
+    period: 'Jun 2026 – Jul 2026',
+    title: 'Digilife',
+    tagline: '',
+    highlights: [
+      'Built an Electron retail POS with a local SQLite database and 80 mm receipt printing.',
+      'Shipped a React Native scanner app with an admin dashboard of synced POS data.',
+      'Designed offline-first sync between the POS and the mobile app through Supabase.',
+      'Protected sensitive actions with email OTP and 6-digit backup admin keys.',
+    ],
+    tech: ['Electron.js', 'React Native', 'SQLite', 'Supabase'],
+    link: '',
+    screenshots: [],
+    planet: {
+      seed: 88.1,
+      palette: { deep: '#04262b', mid: '#0e6d6b', high: '#5fe3c8', glow: '#3ef3ff' },
+    },
+  },
+  {
+    id: 'smooth-algo',
+    kind: 'Software Engineering Intern',
+    period: 'Jun 2025 – Jul 2025',
+    title: 'Smooth Algo',
+    tagline: '',
+    highlights: [
+      'Built WebRTC audio/video calls, screen sharing, and meeting-admin roles for an internal app.',
+      'Implemented email OTP authentication (NodeMailer) and media storage on Google Cloud Storage.',
+      'Cut the app size from 248 to 153 MB (−38%) by switching to Android App Bundle (AAB).',
+    ],
+    tech: ['React', 'React Native', 'WebRTC', 'WebSocket', 'Node.js', 'Google Cloud Storage'],
+    link: '',
+    screenshots: [],
+    planet: {
+      seed: 64.2,
+      palette: { deep: '#06163d', mid: '#1c4fb0', high: '#6fb6ff', glow: '#4fd2ff' },
+    },
+  },
+  {
+    id: 'course-rag',
+    kind: '',
+    period: '2026',
+    title: 'Course RAG Assistant',
+    tagline: 'Q&A over university course PDFs',
+    highlights: [
+      'Designed hybrid retrieval (pgvector + French full-text search, RRF fusion) with LLM reranking.',
+      'Generates answers with source citations; a relevance gate refuses out-of-scope questions.',
+      'Hybrid search hit Recall@5 on 37/40 test questions vs 29/40 for full-text search alone.',
+    ],
+    tech: ['Python', 'FastAPI', 'Streamlit', 'PostgreSQL/pgvector', 'Gemini', 'Groq'],
+    link: '',
+    screenshots: [],
+    planet: {
+      seed: 31.4,
+      palette: { deep: '#2a0716', mid: '#8c1d4a', high: '#ff7aa8', glow: '#ff5c8a' },
+    },
+  },
+  {
+    id: 'chessiworld',
+    kind: '',
+    period: '2024',
+    title: 'Multiplayer Chess Game',
+    tagline: '',
+    highlights: [
+      'Implemented chess rules from scratch, with real-time online matches over WebSocket.',
+      'Built a Minimax bot with a search depth of 5 moves.',
+    ],
+    tech: ['React', 'Express.js', 'MongoDB', 'WebSocket'],
+    link: '',
+    screenshots: [{ id: 'chess', alt: 'The chess game mid-game, rendered in 3D' }],
+    planet: {
+      seed: 5.7,
+      palette: { deep: '#111427', mid: '#4b5275', high: '#e9edf7', glow: '#aebeff' },
+    },
+  },
+  // The owner chose to retain Gaya Coffee alongside the CV entries.
   {
     id: 'gaya-coffee',
     kind: 'Freelance project',
@@ -130,106 +194,9 @@ export const PROJECTS = [
       },
     },
   },
-  {
-    id: 'smooth-algo',
-    kind: 'Software Engineering Intern · Startup',
-    period: 'Jun 2025 – Jul 2025 (7 weeks)',
-    title: 'Smooth Algo',
-    tagline:
-      'Internal company communication app, delivered as a React web app and a React Native mobile app.',
-    highlights: [
-      'Built real-time audio/video calls, screen and media sharing with WebRTC and WebSocket.',
-      'Designed meeting administrator roles and privileges.',
-      'Delivered email OTP authentication (NodeMailer) and media storage on Google Cloud Storage.',
-      'Optimized APK size from 248 MB to 153 MB (-38%) to improve mobile distribution.',
-    ],
-    tech: ['React', 'React Native', 'WebRTC', 'WebSocket', 'NodeMailer', 'Google Cloud Storage'],
-    link: '',
-    screenshots: [],
-    planet: {
-      seed: 64.2,
-      // Signal blue — a live call.
-      palette: {
-        deep: '#06163d',
-        mid: '#1c4fb0',
-        high: '#6fb6ff',
-        glow: '#4fd2ff',
-      },
-    },
-  },
-  {
-    id: 'chessiworld',
-    kind: '',
-    period: '2024',
-    title: 'Fullstack Chess Game',
-    tagline: '',
-    highlights: [
-      'Built the game logic from scratch after studying move-generation algorithms: legal moves, check, checkmate, castling, en passant.',
-      'Delivered real-time matches over WebSocket with JWT authentication and Three.js 3D models.',
-    ],
-    tech: ['React', 'Express.js', 'MongoDB', 'Three.js', 'WebSocket', 'JWT'],
-    link: 'https://www.chessiworld.com',
-    screenshots: [{ id: 'chess', alt: 'The chess game mid-game, rendered in 3D' }],
-    planet: {
-      seed: 5.7,
-      // Marble — the board's black and white, lit cold.
-      palette: {
-        deep: '#111427',
-        mid: '#4b5275',
-        high: '#e9edf7',
-        glow: '#aebeff',
-      },
-    },
-  },
-  {
-    id: 'fyp-manager',
-    kind: 'Academic project',
-    period: '2026',
-    title: 'Final-Year Project Management Application',
-    tagline: '',
-    highlights: [
-      'Built role-based interfaces and REST APIs for students, teachers, and administrators.',
-      'Designed defense-scheduling algorithms and a responsive management frontend.',
-    ],
-    tech: ['Django', 'TypeScript', 'React'],
-    link: '',
-    screenshots: [],
-    planet: {
-      seed: 31.4,
-      // Rose — warm, and far enough from the violet to never be mistaken
-      // for the hero's world.
-      palette: {
-        deep: '#2a0716',
-        mid: '#8c1d4a',
-        high: '#ff7aa8',
-        glow: '#ff5c8a',
-      },
-    },
-  },
-  {
-    id: 'school-manager',
-    kind: '',
-    period: '2025',
-    title: 'School Management System',
-    tagline: '',
-    highlights: [
-      'Delivered attendance tracking, announcement publishing, and secure PDF upload.',
-    ],
-    tech: ['Django', 'React', 'PostgreSQL', 'Google Cloud Storage'],
-    link: '',
-    screenshots: [{ id: 'edu', alt: 'The School Management attendance dashboard' }],
-    planet: {
-      seed: 88.1,
-      // Cool teal — the calmest, and the last world before the skills stop.
-      palette: {
-        deep: '#04262b',
-        mid: '#0e6d6b',
-        high: '#5fe3c8',
-        glow: '#3ef3ff',
-      },
-    },
-  },
 ];
+
+export const hasLiveLink = (project) => Boolean(project?.link);
 
 /** The CV's date line for a project: "Freelance project · 2026". */
 export function projectMeta(project) {
@@ -248,8 +215,12 @@ export function projectHash(id) {
 export function projectIdFromHash(hash) {
   const match = /^#project\/(.+)$/.exec(hash || '');
   if (!match) return null;
-  const id = decodeURIComponent(match[1]);
-  return PROJECTS.some((p) => p.id === id) ? id : null;
+  try {
+    const id = decodeURIComponent(match[1]);
+    return projectById(id) ? id : null;
+  } catch {
+    return null;
+  }
 }
 
 export function projectById(id) {

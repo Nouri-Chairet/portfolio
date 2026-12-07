@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useRef } from 'react';
+import { Suspense, lazy, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 // Montserrat, self-hosted. Latin subset only — the site is English, and the
@@ -54,8 +54,7 @@ function App() {
         <StaticSky />
       )}
       {/* Eager, not lazy: the header IS the first paint. It is the intro
-          panel that collapses into the navbar, and the skip control it
-          carries has to exist before anything else is decided. */}
+          panel that collapses into the navbar once the models are ready. */}
       <SiteNav />
       <Suspense fallback={<Loader />}>
         <div className="panel">

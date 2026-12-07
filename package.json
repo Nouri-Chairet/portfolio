@@ -12,7 +12,9 @@
     "assets:screenshots": "node scripts/generate-screenshots.mjs",
     "assets:ufo": "node scripts/optimize-ufo.mjs",
     "assets:ufo:decimate": "blender --background --python scripts/decimate-ufo.py",
+    "prebuild": "node scripts/copy-draco.mjs",
     "build": "vite build",
+    "predev": "node scripts/copy-draco.mjs",
     "dev": "vite",
     "lint": "eslint .",
     "preview": "vite preview"
@@ -24,10 +26,8 @@
     "@react-three/postprocessing": "^2.19.1",
     "@vercel/speed-insights": "^1.1.0",
     "gsap": "^3.13.0",
-    "lottie-react": "^2.4.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^7.6.0",
     "styled-components": "^6.1.17",
     "three": "^0.170.0"
   },

@@ -52,7 +52,7 @@ export default function Hero() {
   const has3D = useDeviceTier() !== 'low';
   const settled = isSettled(state);
   // The skills panel is content, so it is not gated on the hero being
-  // *interactive* — only on the entrance being over, by whichever route. Skip,
+  // *interactive* — only on the entrance being over, by whichever route. Escape,
   // Escape, the failsafe and reduced motion all leave the sequence, so there
   // is no path on which someone reaches the hero and never sees it.
   const introRunning = isIntroSequence(state);

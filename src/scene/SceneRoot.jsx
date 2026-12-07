@@ -44,10 +44,10 @@ const DPR_MAX = 2;
  * going to render 3D at all.
  */
 function AssetProgressReporter() {
-  const { active, progress, loaded, total, errors } = useProgress();
+  const { active, loaded, total, errors } = useProgress();
   useEffect(() => {
-    publishAssetProgress({ active, progress, loaded, total, errors: errors.length });
-  }, [active, progress, loaded, total, errors.length]);
+    publishAssetProgress({ active, loaded, total, errors: errors.length });
+  }, [active, loaded, total, errors.length]);
   return null;
 }
 
@@ -225,6 +225,9 @@ const SceneRoot = ({ eventSource, tier = 'high' }) => {
   // One state earlier than "settled": the character has to be mounted in
   // order to fly in. `character_entering` is exactly that stage.
   const showHero = hasCharacter(heroState);
+  const introCoversScene = heroState === HERO_STATES.LOADING
+    || heroState === HERO_STATES.INTRO_LOCKED
+    || heroState === HERO_STATES.INTRO_WAITING;
   // The satellites arrive when the character has landed, not while it is still
   // flying in, and stay through the departure so they leave with it.
   const heroSettled = isSettled(heroState);
@@ -342,6 +345,7 @@ const SceneRoot = ({ eventSource, tier = 'high' }) => {
           zIndex: 1,
           pointerEvents: 'none',
         }}
+        frameloop={introCoversScene ? 'never' : 'always'}
         shadows
         // A phone's own pixel ratio is 2.5-3; every one of those pixels is a
         // fragment through the planet and atmosphere shaders. Handhelds render

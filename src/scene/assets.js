@@ -1,5 +1,7 @@
 import { useGLTF } from '@react-three/drei';
 
+useGLTF.setDecoderPath('/draco/');
+
 /**
  * The models the hero cannot render without. Both are above the fold, so they
  * are fetched as early as possible rather than waiting for a component to
@@ -12,9 +14,6 @@ import { useGLTF } from '@react-three/drei';
  */
 export const CHARACTER_URL = '/character.glb';
 export const UFO_URL = '/ufo.glb';
-
-/** How many loader items the gate should expect before declaring readiness. */
-export const CRITICAL_ASSET_COUNT = 2;
 
 let started = false;
 

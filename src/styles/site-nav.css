@@ -44,7 +44,7 @@
    something the morph timeline leaves behind.
    
    It used to be the latter, and the entrance has three other ways to reach the
-   landed navbar: Skip, Escape and the six-second failsafe all jump straight to
+   landed navbar: Escape and the six-second failsafe jump straight to
    hero_ready without the morph ever running. On every one of those paths the
    cream intro skin stayed at full opacity underneath a navbar whose logo and
    links are also cream — an invisible logo on a cream bar. The morph now
@@ -266,80 +266,6 @@
 @media (prefers-reduced-motion: reduce) {
   .site-nav-links a,
   .site-nav--bar .site-nav-logo {
-    transition: none;
-  }
-}
-
-/* --- loading gate ------------------------------------------------------- */
-/* Covers everything while the character and UFO decode. Below the skip
-   control, which has to be reachable from the first paint. */
-.site-nav-loading {
-  position: fixed;
-  inset: 0;
-  z-index: 45;
-  background: var(--color-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.site-nav-loading-progress {
-  position: absolute;
-  top: calc(50% + 3.5rem);
-  left: 50%;
-  transform: translateX(-50%);
-  font-family: var(--font-mono);
-  font-size: 1rem;
-  font-weight: bold;
-  color: var(--color-space);
-  letter-spacing: 0.08em;
-}
-
-/* --- skip control ------------------------------------------------------- */
-/* Lives here, not in hero.css: hero.css ships with the lazy Hero chunk, and
-   this control has to be styled on the first paint — an unstyled skip button
-   is not a skip button. Above the loading overlay (45) and the header (40),
-   because it must be reachable at every stage of the entrance. */
-.hero-skip {
-  position: fixed;
-  bottom: 2rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 50;
-  padding: 0.7rem 1.4rem;
-  font-size: 0.95rem;
-  font-weight: bold;
-  font-family: inherit;
-  color: var(--color-primary);
-  background: rgba(5, 20, 67, 0.72);
-  border: 2px dashed var(--color-primary);
-  border-radius: 6px;
-  cursor: pointer;
-  backdrop-filter: blur(4px);
-  transition: border-color 0.3s ease, background-color 0.3s ease;
-}
-
-.hero-skip:hover,
-.hero-skip:focus-visible {
-  border-style: solid;
-  background: rgba(5, 20, 67, 0.9);
-}
-
-.hero-skip:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-}
-
-@media (max-width: 580px) {
-  .hero-skip {
-    bottom: 1rem;
-    padding: 0.55rem 1.1rem;
-    font-size: 0.85rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-skip {
     transition: none;
   }
 }

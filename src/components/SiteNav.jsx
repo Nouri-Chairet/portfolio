@@ -3,7 +3,6 @@ import { gsap } from 'gsap';
 import '../styles/site-nav.css';
 import Handwriting from './ui/Handwriting';
 import { parseViewBox, wordViewBox } from './ui/handwritingGeometry';
-import Loader from './Loader';
 import star from '/star.svg';
 import { HERO_NAME, HERO_WELCOME } from '../generated/handwriting';
 import useHeroIntro from '../hooks/useHeroIntro';
@@ -69,13 +68,10 @@ const SiteNav = () => {
   const {
     state,
     reducedMotion,
-    progress,
-    loading,
     writing,
+    readyToMorph,
     morphing,
     landed,
-    skip,
-    skippable,
     stalled,
   } = useIntroSequence();
 
@@ -85,18 +81,6 @@ const SiteNav = () => {
     written: !writing && state !== HERO_STATES.LOADING,
     reducedMotion,
     onComplete: useCallback(() => {
-      // Capturing here, in the callback that ends the writing, is what makes
-      // the FLIP possible: this is the last moment at which the intro layout
-      // is still on screen. One dispatch later React has already laid the
-      // navbar out.
-      const logo = logoRef.current;
-      const header = headerRef.current;
-      if (logo && header) {
-        firstRef.current = {
-          logo: logo.getBoundingClientRect(),
-          headerHeight: header.getBoundingClientRect().height,
-        };
-      }
       // `?intro=stall` drops this dispatch to prove the bounded lock releases
       // on its own when a stage never reports completion. See useIntroSequence.
       if (!stalled) dispatchHero(HERO_EVENTS.WRITING_COMPLETE);
@@ -105,6 +89,21 @@ const SiteNav = () => {
 
   const introViewBox = HERO_NAME.viewBox;
   const logoViewBox = useMemo(() => wordViewBox(HERO_NAME, LOGO_WORD), []);
+
+  useLayoutEffect(() => {
+    if (!readyToMorph) return;
+    const logo = logoRef.current;
+    const header = headerRef.current;
+    // Measure the full intro just before React lays out the collapsed navbar.
+    // The viewport may have changed during the hold after handwriting.
+    if (logo && header) {
+      firstRef.current = {
+        logo: logo.getBoundingClientRect(),
+        headerHeight: header.getBoundingClientRect().height,
+      };
+    }
+    dispatchHero(HERO_EVENTS.ASSETS_READY);
+  }, [readyToMorph]);
 
   // ------------------------------------------------------------ the morph
   useLayoutEffect(() => {
@@ -261,10 +260,22 @@ const SiteNav = () => {
   // ------------------------------------------------------- nav link targets
   const [targets, setTargets] = useState([]);
   useEffect(() => {
-    // The sections are lazy, so probe once the entrance is over — by then
-    // everything below the fold has mounted.
-    setTargets(NAV_LINKS.filter((link) => document.getElementById(link.id)).map((l) => l.id));
-  }, [state]);
+    const app = headerRef.current?.parentElement;
+    if (!app) return undefined;
+    const updateTargets = () => {
+      const available = NAV_LINKS.filter(({ id }) => document.getElementById(id));
+      setTargets(available.map(({ id }) => id));
+      return available.length === NAV_LINKS.length;
+    };
+    if (updateTargets()) return undefined;
+    // Escape, reduced motion and deep links can settle before lazy sections
+    // mount. Add their links as the targets arrive.
+    const observer = new MutationObserver(() => {
+      if (updateTargets()) observer.disconnect();
+    });
+    observer.observe(app, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
 
   const goHome = useCallback(() => {
     if (window.location.hash) {
@@ -280,94 +291,77 @@ const SiteNav = () => {
   ].join(' ');
 
   return (
-    <>
-      {loading && (
-        <div className="site-nav-loading" role="status" aria-live="polite">
-          <Loader />
-          <span className="site-nav-loading-progress">{Math.round(progress)}%</span>
-        </div>
-      )}
+    <header className={headerClass} ref={headerRef}>
+      <div className="site-nav-skin site-nav-skin--intro" aria-hidden="true" />
+      <div className="site-nav-skin site-nav-skin--bar" aria-hidden="true" />
 
-      {/* Present from the first paint, above the loading overlay and above the
-          intro panel. Nothing in the entrance is reachable only by waiting. */}
-      {skippable && (
-        <button type="button" className="hero-skip" onClick={skip}>
-          Skip intro
+      <div className="site-nav-inner">
+        <button type="button" className="site-nav-logo" ref={logoRef} onClick={goHome}>
+          <Handwriting
+            data={HERO_NAME}
+            strokeRefs={nameRefs}
+            svgRef={logoSvgRef}
+            viewBox={landed || reducedMotion ? logoViewBox : introViewBox}
+            reducedMotion={reducedMotion}
+            title={landed || reducedMotion ? 'Nouri — back to top' : HERO_NAME.text}
+          >
+            {!reducedMotion && (
+              <image
+                ref={namePen}
+                href={star}
+                width="30"
+                height="30"
+                opacity="0"
+                aria-hidden="true"
+              />
+            )}
+          </Handwriting>
         </button>
-      )}
 
-      <header className={headerClass} ref={headerRef}>
-        <div className="site-nav-skin site-nav-skin--intro" aria-hidden="true" />
-        <div className="site-nav-skin site-nav-skin--bar" aria-hidden="true" />
-
-        <div className="site-nav-inner">
-          <button type="button" className="site-nav-logo" ref={logoRef} onClick={goHome}>
-            <Handwriting
-              data={HERO_NAME}
-              strokeRefs={nameRefs}
-              svgRef={logoSvgRef}
-              viewBox={landed || reducedMotion ? logoViewBox : introViewBox}
-              reducedMotion={reducedMotion}
-              title={landed || reducedMotion ? 'Nouri — back to top' : HERO_NAME.text}
-            >
-              {!reducedMotion && (
-                <image
-                  ref={namePen}
-                  href={star}
-                  width="30"
-                  height="30"
-                  opacity="0"
-                  aria-hidden="true"
-                />
-              )}
-            </Handwriting>
-          </button>
-
-          <nav className="site-nav-links" ref={linksRef} aria-label="Main">
-            <ul>
-              {NAV_LINKS.filter((link) => targets.includes(link.id)).map((link) => (
-                <li key={link.id}>
-                  <a href={`#${link.id}`}>{link.label}</a>
-                </li>
-              ))}
-              <li>
-                <a
-                  className="site-nav-resume"
-                  href={RESUME_HREF}
-                  download={RESUME_FILENAME}
-                >
-                  Résumé
-                </a>
+        <nav className="site-nav-links" ref={linksRef} aria-label="Main">
+          <ul>
+            {NAV_LINKS.filter((link) => targets.includes(link.id)).map((link) => (
+              <li key={link.id}>
+                <a href={`#${link.id}`}>{link.label}</a>
               </li>
-            </ul>
-          </nav>
-        </div>
-
-        {/* Intro only. Absolutely placed at a fixed 100dvh height so it holds
-            still and is clipped by the collapsing header, rather than sliding
-            up as a percentage of a shrinking box. */}
-        {!landed && !reducedMotion && (
-          <div className="site-nav-intro-stack" ref={introStackRef}>
-            <p className="site-nav-welcome">
-              <Handwriting
-                data={HERO_WELCOME}
-                strokeRefs={welcomeRefs}
-                reducedMotion={reducedMotion}
+            ))}
+            <li>
+              <a
+                className="site-nav-resume"
+                href={RESUME_HREF}
+                download={RESUME_FILENAME}
               >
-                <image
-                  ref={welcomePen}
-                  href={star}
-                  width="24"
-                  height="24"
-                  opacity="0"
-                  aria-hidden="true"
-                />
-              </Handwriting>
-            </p>
-          </div>
-        )}
-      </header>
-    </>
+                Résumé
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      {/* Intro only. Absolutely placed at a fixed 100dvh height so it holds
+          still and is clipped by the collapsing header, rather than sliding
+          up as a percentage of a shrinking box. */}
+      {!landed && !reducedMotion && (
+        <div className="site-nav-intro-stack" ref={introStackRef}>
+          <p className="site-nav-welcome">
+            <Handwriting
+              data={HERO_WELCOME}
+              strokeRefs={welcomeRefs}
+              reducedMotion={reducedMotion}
+            >
+              <image
+                ref={welcomePen}
+                href={star}
+                width="24"
+                height="24"
+                opacity="0"
+                aria-hidden="true"
+              />
+            </Handwriting>
+          </p>
+        </div>
+      )}
+    </header>
   );
 };
 

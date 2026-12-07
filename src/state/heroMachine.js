@@ -12,9 +12,10 @@ import { useSyncExternalStore } from 'react';
  * The entrance is staged, and each stage ends because the previous one
  * genuinely finished:
  *
- *   loading            assets in flight, Loader on screen, scroll free
+ *   loading            initial render before the entrance starts
  *   intro_locked       full-viewport intro panel, SCROLL LOCKED, the two lines
- *                      write themselves out
+ *                      write themselves out while the models load
+ *   intro_waiting      completed writing stays in place until models decode
  *   navbar_morphing    the panel collapses upward into the top navbar and the
  *                      handwritten "Nouri" flies into the logo slot. Still
  *                      locked — the page must not move under a morph that is
@@ -37,6 +38,7 @@ import { useSyncExternalStore } from 'react';
 export const HERO_STATES = {
   LOADING: 'loading',
   INTRO_LOCKED: 'intro_locked',
+  INTRO_WAITING: 'intro_waiting',
   NAVBAR_MORPHING: 'navbar_morphing',
   CHARACTER_ENTERING: 'character_entering',
   HERO_READY: 'hero_ready',
@@ -46,7 +48,8 @@ export const HERO_STATES = {
 };
 
 export const HERO_EVENTS = {
-  /** Critical assets are decoded and the minimum Loader time has elapsed. */
+  START_INTRO: 'START_INTRO',
+  /** Critical assets decoded, or the static layout is active. */
   ASSETS_READY: 'ASSETS_READY',
   /** The handwriting timeline reached its end (onComplete). */
   WRITING_COMPLETE: 'WRITING_COMPLETE',
@@ -54,12 +57,11 @@ export const HERO_EVENTS = {
   NAVBAR_LANDED: 'NAVBAR_LANDED',
   /** The character's fly-in motion path reached its end (onComplete). */
   CHARACTER_SETTLED: 'CHARACTER_SETTLED',
-  /** "Skip", Escape, prefers-reduced-motion, or a deep link into a project. */
+  /** Escape, prefers-reduced-motion or an incoming section link. */
   SKIP: 'SKIP',
   /**
-   * The bounded-lock ceiling expired. Same destination as SKIP; a separate
-   * event so the reason a visitor was released is legible in a trace rather
-   * than being indistinguishable from a click they never made.
+   * The bounded-lock ceiling expired. Release the page and finish any navbar
+   * morph that was already underway.
    */
   FAILSAFE: 'FAILSAFE',
   /** Visitor opened the character's dialogue — the hero has been engaged. */
@@ -75,6 +77,7 @@ export const HERO_EVENTS = {
 const {
   LOADING,
   INTRO_LOCKED,
+  INTRO_WAITING,
   NAVBAR_MORPHING,
   CHARACTER_ENTERING,
   HERO_READY,
@@ -93,14 +96,19 @@ const ESCAPES = { SKIP: HERO_READY, FAILSAFE: HERO_READY, OPEN_PROJECTS: PROJECT
 const TRANSITIONS = {
   [LOADING]: {
     ...ESCAPES,
-    ASSETS_READY: INTRO_LOCKED,
+    START_INTRO: INTRO_LOCKED,
   },
   [INTRO_LOCKED]: {
     ...ESCAPES,
-    WRITING_COMPLETE: NAVBAR_MORPHING,
+    WRITING_COMPLETE: INTRO_WAITING,
+  },
+  [INTRO_WAITING]: {
+    ...ESCAPES,
+    ASSETS_READY: NAVBAR_MORPHING,
   },
   [NAVBAR_MORPHING]: {
     ...ESCAPES,
+    FAILSAFE: CHARACTER_ENTERING,
     NAVBAR_LANDED: CHARACTER_ENTERING,
   },
   [CHARACTER_ENTERING]: {
@@ -138,21 +146,21 @@ export function isSettled(state) {
 }
 
 /**
- * The two stages during which the page must not move: the writing, and the
+ * The stages during which the page must not move: the writing, and the
  * morph that measures DOM boxes to fly the logo into place.
  *
  * The lock is released the moment the navbar lands, not when the character
  * settles — the visitor should be free to scroll away while the UFO is still
  * on its way in.
  */
-const LOCKED_STATES = new Set([INTRO_LOCKED, NAVBAR_MORPHING]);
+const LOCKED_STATES = new Set([INTRO_LOCKED, INTRO_WAITING, NAVBAR_MORPHING]);
 
 export function isScrollLocked(state) {
   return LOCKED_STATES.has(state);
 }
 
-/** The staged entrance is still running (steps 1-4 of the sequence). */
-const SEQUENCE_STATES = new Set([LOADING, INTRO_LOCKED, NAVBAR_MORPHING, CHARACTER_ENTERING]);
+/** The staged entrance is still running. */
+const SEQUENCE_STATES = new Set([LOADING, INTRO_LOCKED, INTRO_WAITING, NAVBAR_MORPHING, CHARACTER_ENTERING]);
 
 export function isIntroSequence(state) {
   return SEQUENCE_STATES.has(state);

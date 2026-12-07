@@ -22,5 +22,5 @@ export const GITHUB_URL = 'https://github.com/Nouri-Chairet';
  * RESUME_FILENAME is only what the visitor's browser saves it as (the
  * `download` attribute); the URL is whatever the file in public/ is called.
  */
-export const RESUME_HREF = '/cv_nour_eddine_chairet_en-2.pdf';
+export const RESUME_HREF = '/cv_nour_eddine_chairet_en.pdf';
 export const RESUME_FILENAME = 'Nour_Eddine_Chairet_CV.pdf';

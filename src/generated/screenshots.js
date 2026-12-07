@@ -21,14 +21,5 @@ export default {
     ],
     "width": 1440,
     "height": 823
-  },
-  "edu": {
-    "base": "/shots/edu",
-    "widths": [
-      480,
-      600
-    ],
-    "width": 600,
-    "height": 450
   }
 };

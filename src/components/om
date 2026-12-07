@@ -1,7 +1,7 @@
 You are working in an existing Vite + React portfolio repo.
 
 Codebase context (important):
-- Entry/routing: src/main.jsx uses react-router-dom with:
+- Entry/routing: src/main.jsx used separate routes with:
   - "/" → <App />
   - "/projects" → lazy import of src/sections/Projects.jsx
 - Hero button currently navigates to "/projects" (src/sections/Hero.jsx).
@@ -60,7 +60,7 @@ Implementation requirements:
   - Make the “View Projects” button scroll to the new section (id="projects") via scrollIntoView({ behavior: 'smooth' }).
 - Remove the Projects page route:
   - In src/main.jsx remove the lazy Projects import and the <Route path="/projects" .../>.
-  - Option A (preferred): remove react-router-dom usage entirely and just render <App /> (no BrowserRouter/Routes).
+  - Option A (preferred): remove the router dependency entirely and just render <App /> (no BrowserRouter/Routes).
   - Option B: keep BrowserRouter but only route "/".
 - Update layout so the Projects section can be taller than 100vh without breaking flow:
   - Change .panel in src/App.css from height: 100vh to min-height: 100vh (and allow auto height), or don’t wrap ProjectsTree in a .panel.
@@ -94,7 +94,7 @@ Code guidance (GSAP sketch):
 Cleanup (optional but good):
 - If src/sections/Projects.jsx is no longer used, delete it and remove its CSS usage.
 - lottie-react and src/assets/lottie.json are only used by old Projects page; remove if unused.
-- If react-router-dom is removed, update vite.config.js manualChunks (remove react-router-dom from 'react-vendor') and remove dependency from package.json, then run npm install.
+- If the router is removed, update vite.config.js manualChunks (remove it from 'react-vendor') and remove dependency from package.json, then run npm install.
 
 Deliverables:
 - Provide the exact changed/new files.

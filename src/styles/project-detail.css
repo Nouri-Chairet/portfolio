@@ -164,13 +164,6 @@
   background: rgba(243, 243, 224, 0.18);
 }
 
-/* No live URL: state the fact instead of rendering a dead anchor. */
-.detail-nolink {
-  font-size: 0.92rem;
-  font-style: italic;
-  opacity: 0.75;
-}
-
 .detail-gallery-loading {
   margin-top: 1.4rem;
   font-size: 0.9rem;

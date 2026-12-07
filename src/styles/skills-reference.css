@@ -126,6 +126,24 @@
   }
 }
 
+@media (min-width: 1101px) and (max-height: 760px) {
+  .skills-ref {
+    padding-block: 1.4rem;
+  }
+
+  .skills-ref-title {
+    margin-bottom: 1.1rem;
+  }
+
+  .skills-ref-groups {
+    row-gap: 1.1rem;
+  }
+
+  .skills-ref-items {
+    gap: 0.34rem;
+  }
+}
+
 /* Phones: eight groups have to fit the room below the navbar — ~780px at
    390x844, less on smaller handsets. This used to be gated on height too, so
    it never fired on a 844px-tall phone and the card ran to within 6px of the

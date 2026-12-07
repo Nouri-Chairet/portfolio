@@ -185,7 +185,7 @@ export default function useHandwriting({
     if (!active) {
       // Once the writing has finished (or been skipped straight to the end),
       // leave it on screen. Resetting here is what blanked the hero after
-      // "Skip intro": the cleanup below completes the timeline, then this
+      // when the entrance is skipped: the cleanup below completes the timeline, then this
       // branch ran and wound every stroke back to 0%.
       const isWritten = written || doneRef.current;
       gsap.set(allPaths, { drawSVG: isWritten ? '0% 100%' : '0% 0%' });

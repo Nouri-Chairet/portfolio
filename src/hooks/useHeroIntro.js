@@ -16,7 +16,7 @@ export { HERO_NAME, HERO_WELCOME };
  * Held here as a named constant rather than buried in a speed multiplier so
  * the three add up somewhere a reader can check them.
  */
-export const WRITING_BUDGET = 2.1;
+export const WRITING_BUDGET = 2.4;
 
 /**
  * Relative pace of the two lines. The welcome line is nearly twice as long as
@@ -37,8 +37,7 @@ const WELCOME_PACE = 1.9;
  *
  * Both lines share ONE timeline, so "Welcome to my portfolio!" starts because
  * "Hi, I'm Nouri" finished, not on a delay that has to be kept in sync. The
- * navbar morph begins off this hook's `onComplete`, so the panel collapses
- * when the writing genuinely ends.
+ * navbar morph starts after this hook’s completion and the models are ready.
  *
  * Returns the refs the markup must attach:
  *   nameRefs / welcomeRefs  arrays of mask stroke paths, in writing order

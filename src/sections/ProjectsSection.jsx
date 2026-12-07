@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { gsap } from 'gsap';
 import '../styles/projects-section.css';
-import { PROJECTS, projectIdFromHash } from '../data/projects';
-import { openProject } from '../state/projectDetail';
+import { PROJECTS, hasLiveLink, projectIdFromHash } from '../data/projects';
 import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion';
 import { useDeviceTier } from '../state/deviceTier';
 import {
@@ -132,19 +131,17 @@ function ProjectCopy({ project, index, innerRef }) {
             <li key={item}>{item}</li>
           ))}
         </ul>
-        {/* The planet is clickable, but a 3D object cannot take keyboard
-            focus — this button is the accessible equivalent, and the element
-            focus returns to when the detail panel closes. */}
-        <button
-          type="button"
-          id={`details-${project.id}`}
-          className="project-link"
-          onClick={(e) => openProject(project.id, e.currentTarget)}
-        >
-          {/* The title is in the accessible name, not the visible label: some
-              CV titles run to five words and wrapped the button to two lines. */}
-          Explore<span className="visually-hidden"> {project.title}</span>
-        </button>
+        {hasLiveLink(project) && (
+          <a
+            className="project-link"
+            id={`explore-${project.id}`}
+            href={project.link}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Explore<span className="visually-hidden"> {project.title} (opens in a new tab)</span>
+          </a>
+        )}
       </div>
     </article>
   );
@@ -379,7 +376,7 @@ const ProjectsSection = () => {
 
   // Deep links and the navbar's anchors land ON a rest point, not mid-flight.
   useEffect(() => {
-    const applyHash = () => {
+    const applyHash = (smooth) => {
       const hash = window.location.hash;
       const id = projectIdFromHash(hash);
       let rest = -1;
@@ -390,20 +387,25 @@ const ProjectsSection = () => {
 
       if (!flying) {
         const target = rest === SKILLS_STOP ? 'skills' : PROJECTS[rest].id;
-        document.getElementById(target)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+        document.getElementById(target)?.scrollIntoView({ behavior: 'instant', block: 'start' });
         return;
       }
       // LABEL_TIMES[0] is the hero side, so rest i is at index i + 1.
       const progress = LABEL_TIMES[rest + 1] / LEG_COUNT;
-      scrollToVoyageProgress(progress, { smooth: !reducedMotion });
+      scrollToVoyageProgress(progress, { smooth });
     };
 
     // Pins measure on refresh; let layout settle before jumping.
-    const initial = requestAnimationFrame(() => requestAnimationFrame(applyHash));
-    window.addEventListener('hashchange', applyHash);
+    let second;
+    const initial = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => applyHash(false));
+    });
+    const onHashChange = () => applyHash(!reducedMotion);
+    window.addEventListener('hashchange', onHashChange);
     return () => {
       cancelAnimationFrame(initial);
-      window.removeEventListener('hashchange', applyHash);
+      cancelAnimationFrame(second);
+      window.removeEventListener('hashchange', onHashChange);
     };
   }, [flying, reducedMotion]);
 
