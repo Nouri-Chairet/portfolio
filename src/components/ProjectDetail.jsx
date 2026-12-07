@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useId, useRef, useState } from 'react';
 import '../styles/project-detail.css';
 import { projectById, projectMeta } from '../data/projects';
-import { closeProject, getDetailOrigin, useOpenProjectId } from '../state/projectDetail';
+import { closeProject, getDetailOrigin, getOpenProjectId, useOpenProjectId } from '../state/projectDetail';
 
 /**
  * The gallery is the only thing on this page heavy enough to be worth
@@ -38,9 +38,13 @@ const ProjectDetail = () => {
 
     return () => {
       cancelAnimationFrame(raf);
-      if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
-        previouslyFocused.focus({ preventScroll: true });
-      }
+      // Let history finish restoring the previous hash and focus before
+      // returning focus to the planet's Explore link.
+      requestAnimationFrame(() => {
+        if (!getOpenProjectId() && previouslyFocused?.isConnected) {
+          previouslyFocused.focus({ preventScroll: true });
+        }
+      });
     };
   }, [project]);
 
